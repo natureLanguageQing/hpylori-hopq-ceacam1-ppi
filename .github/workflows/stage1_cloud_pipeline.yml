@@ -1,0 +1,68 @@
+# 贝能达医养康研究院 | 方向 B：HopQ–CEACAM1 Stage-1 云端自动化流水线
+name: Stage-1 HopQ-CEACAM1 Cloud Pipeline
+
+on:
+  workflow_dispatch:
+    inputs:
+      variants_per_template:
+        description: "每个界面模板生成的环肽变体数"
+        required: false
+        default: "150"
+      run_esm2:
+        description: "是否启用 ESM-2 (esm2_t6_8M_UR50D) 进化约束打分"
+        required: false
+        default: "true"
+  push:
+    branches: [main]
+    paths:
+      - "src/**"
+      - "scripts/run_stage1_cloud.py"
+      - "configs/default.yaml"
+
+jobs:
+  stage1-cloud-analysis:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install core & cloud dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+          if [ "${{ github.event.inputs.run_esm2 || 'true' }}" = "true" ]; then
+            pip install torch --index-url https://download.pytorch.org/whl/cpu
+            pip install transformers scipy requests
+          fi
+
+      - name: Run smoke tests
+        run: pytest tests/test_smoke.py
+
+      - name: Run Stage-1 Cross-Subtype Hotspot, ESM-2 & Cyclic Peptide Pipeline
+        run: |
+          ESM_FLAG=""
+          if [ "${{ github.event.inputs.run_esm2 || 'true' }}" != "true" ]; then
+            ESM_FLAG="--skip-esm2"
+          fi
+          python scripts/run_stage1_cloud.py \
+            --variants-per-template "${{ github.event.inputs.variants_per_template || '150' }}" \
+            $ESM_FLAG
+
+      - name: Upload Stage-1 Report, Top-20 Peptides & White-Crimson Figures
+        uses: actions/upload-artifact@v4
+        with:
+          name: stage1-hopq-ceacam1-report
+          path: |
+            outputs/STAGE1_REPORT.md
+            outputs/cross_subtype_hotspots.json
+            outputs/top20_cyclic_peptides.csv
+            outputs/figures/*.png
+          retention-days: 30

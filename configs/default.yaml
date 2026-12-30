@@ -1,0 +1,68 @@
+# 贝能达医养康研究院 | 方向 B：HopQ–CEACAM1 致癌注射总开关阻断 Default Configuration
+institution: "贝能达医养康研究院"
+project: "hpylori-hopq-ceacam1-ppi"
+stage: "Stage-1"
+
+structures:
+  - pdb_id: "6AW2"
+    subtype: "Type I"
+    resolution_angstrom: 2.68
+    hopq_chain: "B"
+    ceacam1_chain: "A"
+    path: "data/pdb/6AW2.pdb"
+    description: "Crystal structure of the HopQ-CEACAM1 complex"
+  - pdb_id: "6GBG"
+    subtype: "Type I"
+    resolution_angstrom: 2.80
+    hopq_chain: "A"
+    ceacam1_chain: "D"
+    path: "data/pdb/6GBG.pdb"
+    description: "H. pylori G27 adhesin HopQ Type I bound to human CEACAM1 N-domain"
+  - pdb_id: "6GBH"
+    subtype: "Type II"
+    resolution_angstrom: 2.59
+    hopq_chain: "A"
+    ceacam1_chain: "B"
+    secondary_hopq_chain: "C"
+    secondary_ceacam1_chain: "D"
+    path: "data/pdb/6GBH.pdb"
+    description: "H. pylori adhesin HopQ Type II bound to human CEACAM1 N-domain"
+
+interface:
+  heavy_atom_cutoff_angstrom: 4.5
+  hbond_cutoff_angstrom: 3.5
+  hydrophobic_cutoff_angstrom: 4.2
+  min_contacts_for_core_hotspot: 10
+
+peptide_design:
+  min_length: 9
+  max_length: 18
+  target_mode: "ceacam1_decoy_cyclic"
+  disulfide_flank: true
+  gastric_ph: 2.0
+  mucosal_ph: 7.0
+  scoring_weights:
+    hotspot_retention: 0.30
+    gastric_acid_stability: 0.20
+    pepsin_avoidance: 0.20
+    solubility_charge: 0.15
+    offtarget_safety: 0.15
+  library_size_cloud: 600
+  top_k: 20
+  random_seed: 42
+
+cloud_pipeline:
+  esm2_model: "facebook/esm2_t6_8M_UR50D"
+  ncbi_query: "HopQ[All Fields] AND Helicobacter pylori[Organism]"
+  ncbi_max_fetch: 200
+  output_dir: "outputs"
+
+visualization:
+  background_color: "#FFFFFF"
+  primary_crimson: "#C8102E"
+  dark_crimson: "#8B0A1F"
+  light_crimson: "#F4C2C9"
+  neutral_dark: "#222222"
+  neutral_gray: "#666666"
+  grid_color: "#E8E8E8"
+  dpi: 300
